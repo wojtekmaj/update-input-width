@@ -6,12 +6,10 @@ const allowedVariants = ['normal', 'small-caps'];
  * @param {HTMLElement} element Element to get font CSS shorthand property from
  */
 export function getFontShorthand(element: HTMLElement): string {
-  if (!element) {
-    return '';
-  }
+  return element ? fontShorthandFromStyle(window.getComputedStyle(element)) : '';
+}
 
-  const style = window.getComputedStyle(element);
-
+function fontShorthandFromStyle(style: CSSStyleDeclaration): string {
   if (style.font) {
     return style.font;
   }
@@ -69,12 +67,22 @@ export function updateInputWidth(element: HTMLInputElement): number | null {
     return null;
   }
 
-  const font = getFontShorthand(element);
+  const style = window.getComputedStyle(element);
+  const font = fontShorthandFromStyle(style);
   const text = element.value || element.placeholder;
-  const width = measureText(text, font);
+  const textWidth = measureText(text, font);
 
-  if (width === null) {
+  if (textWidth === null) {
     return null;
+  }
+
+  let width = textWidth;
+  if (style.boxSizing === 'border-box') {
+    width +=
+      (parseFloat(style.paddingLeft) || 0) +
+      (parseFloat(style.paddingRight) || 0) +
+      (parseFloat(style.borderLeftWidth) || 0) +
+      (parseFloat(style.borderRightWidth) || 0);
   }
 
   element.style.width = `${width}px`;
