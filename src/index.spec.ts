@@ -30,6 +30,27 @@ describe('updateInputWidth()', () => {
 
     expect(result).toEqual(expect.any(Number));
   });
+
+  it('includes horizontal padding and borders only for border-box inputs', () => {
+    const element = document.createElement('input');
+    element.value = 'input text';
+    element.style.cssText =
+      'box-sizing: content-box; font: 20px Arial; padding: 0 8px 0 12px; border: 3px solid;';
+    document.body.append(element);
+
+    try {
+      updateInputWidth(element);
+      const fullWidth = element.offsetWidth;
+
+      element.style.boxSizing = 'border-box';
+      const result = updateInputWidth(element);
+
+      expect(result).toBe(fullWidth);
+      expect(element.offsetWidth).toBe(fullWidth);
+    } finally {
+      element.remove();
+    }
+  });
 });
 
 describe('getFontShorthand()', () => {
