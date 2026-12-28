@@ -32,22 +32,23 @@ describe('updateInputWidth()', () => {
   });
 
   it('includes horizontal padding and borders only for border-box inputs', () => {
-    const input = document.createElement('input');
-    input.value = 'input text';
-    input.style.cssText = 'font: 20px Arial; padding: 0 8px 0 12px; border: 3px solid;';
-    document.body.append(input);
+    const element = document.createElement('input');
+    element.value = 'input text';
+    element.style.cssText =
+      'box-sizing: content-box; font: 20px Arial; padding: 0 8px 0 12px; border: 3px solid;';
+    document.body.append(element);
 
     try {
-      input.style.boxSizing = 'content-box';
-      const contentWidth = updateInputWidth(input);
-      const fullWidth = input.offsetWidth;
-      expect(contentWidth).toEqual(expect.any(Number));
+      updateInputWidth(element);
+      const fullWidth = element.offsetWidth;
 
-      input.style.boxSizing = 'border-box';
-      expect(updateInputWidth(input)).toBe(contentWidth! + 26);
-      expect(input.offsetWidth).toBe(fullWidth);
+      element.style.boxSizing = 'border-box';
+      const result = updateInputWidth(element);
+
+      expect(result).toBe(fullWidth);
+      expect(element.offsetWidth).toBe(fullWidth);
     } finally {
-      input.remove();
+      element.remove();
     }
   });
 });
